@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c5a">
+<title>Kalkulator HD</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kalkulator HD">
+<style>
+:root{--hh:calc(46px + env(safe-area-inset-top,0px));--hl:#fff1b8;--bg:#eef3f2;--card:#fff;--ink:#14292b;--sub:#5b7274;--pri:#0f5c5a;--pri-t:#fff;--line:#d3e0de;--ok:#1f7a4d;--warn:#b86e00;--bad:#b3372f;--chip:#e3efed}
+@media(prefers-color-scheme:dark){:root{--hl:#4d4210;--bg:#0e1b1c;--card:#16292a;--ink:#e6f1ef;--sub:#93aeb0;--pri:#4fb8b2;--pri-t:#062423;--line:#264245;--ok:#5fd49a;--warn:#f0b04a;--bad:#ff8a80;--chip:#1d3638}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:0 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:var(--pri-t);height:var(--hh);padding:env(safe-area-inset-top,0px) 14px 0;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}
+header button{background:transparent;border:0;color:inherit;font-size:15px;padding:6px 4px}
+main{padding:8px 12px 40px;max-width:560px;margin:auto}
+input,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:14px;color:var(--sub);margin:12px 0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;font:inherit;color:var(--ink);min-height:104px}
+.tile b{display:block;font-size:16px;margin-bottom:4px}
+.tile span{font-size:13px;color:var(--sub)}
+.tile i{font-style:normal;font-size:26px;display:block;margin-bottom:6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px 16px;margin-top:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--pri);color:var(--pri-t);font:600 16px system-ui}
+.btn.alt{background:var(--chip);color:var(--ink);margin-top:8px}
+.res{margin-top:14px}
+.res table{width:100%;border-collapse:collapse}
+.res td{padding:5px 0;font-size:14px;border-bottom:1px solid var(--line);vertical-align:top}
+.res td:last-child{text-align:right;font-weight:600}
+.st{display:inline-block;padding:4px 10px;border-radius:99px;font-size:14px;font-weight:600;margin:6px 0}
+.st.ok{background:var(--ok);color:#fff}.st.warn{background:var(--warn);color:#fff}.st.bad{background:var(--bad);color:#fff}
+.main{background:var(--chip);border-radius:12px;padding:10px 12px;margin:10px 0}.main>b{display:block;margin-bottom:6px;color:var(--pri)}.main div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.main div:last-child{border:0}.main strong{text-align:right}
+.note{font-size:13px;color:var(--sub);margin-top:10px}
+.hint{font-size:12px;color:var(--sub);margin:0 0 8px}
+.hi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.hi small{color:var(--sub)}
+.pan{position:sticky;top:var(--hh);z-index:4;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 8px;max-height:46vh;overflow:auto;box-shadow:0 4px 12px rgba(0,0,0,.14);font-size:14px}
+.dur{background:#1a5276;color:#fff;border-radius:6px;padding:3px 8px;font-weight:700;display:inline-block;font-size:15px;letter-spacing:.3px}
+.pan div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid var(--line);line-height:1.3}.pan div:last-child{border:0}.pan strong{text-align:right}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:6px 12px 12px;margin-top:0}.fg .w{grid-column:1/-1}
+.fg label{font-size:12px;margin:6px 0 2px}.fg input,.fg select{padding:6px 8px;border-radius:8px;font-size:16px}
+.bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.sb{padding:9px 4px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);font:600 14px system-ui}
+[hidden]{display:none!important}
+.pan .hl{background:var(--hl);border-radius:6px;padding:3px 6px;margin:1px -6px;font-weight:700}tr.hl td{background:var(--hl);font-weight:700}
+.fg3{grid-template-columns:repeat(3,1fr);gap:0 6px;padding:4px 10px 8px}.fg3 label{font-size:11px;margin:4px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fg3 input,.fg3 select{padding:4px 6px}
+.foot{font-size:12px;color:var(--sub);text-align:center;margin-top:22px}
+.empty{text-align:center;color:var(--sub);padding:40px 10px}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+body.kb{padding-bottom:55vh}.fg input.kdur{font-weight:800;border:2px solid var(--warn);background:var(--hl)}.fg select.kdz{font-weight:700;border:2px solid var(--pri);background:var(--chip)}.hmh{display:block;font-size:12px;color:var(--sub);min-height:14px;margin-top:2px}
+</style>
+</head>
+<body>
+<header><button id="back" hidden aria-label="Kembali">‹ Kembali</button><h1 id="ttl">Kalkulator HD</h1><button id="hist">Riwayat</button></header>
+<main id="app"></main>
+
+<script src="config.js"></script>
+<script>
+/* ===== DATA ===== */
+const DIALIZER=[ /* dari Panduan HD Anak KSO; prim = priming dializer (mL), bb = rentang BB yang dianjurkan (kg) */
+ {v:'Nipro',n:'Elisio 10H',prim:58,bb:[15,25]},
+ {v:'Nipro',n:'Elisio 13H',prim:76,bb:[25,40]},
+ {v:'Nipro',n:'Elisio 15H',prim:88,bb:[40,999]},
+ {v:'Fresenius',n:'F5',prim:63,cek:true},
+ {v:'Fresenius',n:'F7',prim:82,bb:[25,40]},
+ {v:'Fresenius',n:'F8',prim:112,tdk:'tidak disarankan untuk anak'},
+ {v:'Fresenius',n:'FX80',prim:113,tdk:'kontraindikasi pada anak'}
+];
+/* Dializer dewasa: k300 = klirens urea in vitro (Qb 300, Qd 500) dari brosur Fresenius & Nipro Elisio-H */
+const DZ=[
+ {id:'f5',v:'Fresenius',n:'F5',luas:1.0,prim:63,k300:225},
+ {id:'f7',v:'Fresenius',n:'F7',luas:1.6,prim:98,k300:245},
+ {id:'f8',v:'Fresenius',n:'F8',luas:1.8,prim:110,k300:248},
+ {id:'fx80',v:'Fresenius',n:'FX80',luas:1.8,prim:95,k300:276},
+ {id:'e11',v:'Nipro',n:'Elisio 11H',luas:1.1,prim:70,k300:253},
+ {id:'e13',v:'Nipro',n:'Elisio 13H',luas:1.3,prim:85,k300:263},
+ {id:'e15',v:'Nipro',n:'Elisio 15H',luas:1.5,prim:95,k300:270}
+];
+const parseJam=v=>{let sv=String(v||'').trim().replace(/[;\s]+|[hHjJ]/g,':').replace(/:+$/,'').replace(/::+/g,':'),j;if(sv.includes(':')){const[h,m]=sv.split(':'),mm=parseInt(m||0);if(mm>=60)return null;j=parseInt(h)+mm/60}else j=parseFloat(sv.replace(',','.'));return isFinite(j)&&j>0&&j<=24?j:null};
+const jm=mn=>{mn=Math.round(mn);const h=Math.floor(mn/60),m=mn%60;return (h?h+' jam':'')+(h&&m?' ':'')+(m?m+' menit':'')||'0 menit'};
+const fDur=(jam,warna)=>{if(!isFinite(jam)||jam<=0)return '-';const h=Math.floor(jam),m=Math.round((jam-h)*60),hms=(m===60?(h+1)+':00':h+':'+(m<10?'0':'')+m),mn=Math.round(jam*60);return warna?`<span class="dur">${hms}</span> <span style="color:var(--sub);font-size:13px">${f(jam)} jam · ${mn} mnt</span>`:`${f(jam)} jam · ${hms} di mesin`};
+const QR={f5:[100,300],f7:[200,500],f8:[200,600],fx80:[200,500]}; /* rentang Qb dari brosur Fresenius */
+const Kd=(koa,Qb,Qd)=>{if(Math.abs(Qb-Qd)<1e-6)return Qb*koa/(koa+Qb);const e=Math.exp(koa*(1/Qb-1/Qd));return Qb*(e-1)/(e-Qb/Qd)};
+const fitKoA=(K,Qb,Qd)=>{let lo=1,hi=6000;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Kd(m,Qb,Qd)<K)lo=m;else hi=m}return(lo+hi)/2};
+const OBAT={ /* konsentrasi contoh, sesuaikan dengan standar unit */
+ dopamin:{nama:'Dopamin',mg:200,ml:50,min:2,max:20},
+ dobutamin:{nama:'Dobutamin',mg:250,ml:50,min:2,max:20},
+ norepinefrin:{nama:'Norepinefrin',mg:4,ml:50,min:0.05,max:3}
+};
+
+/* ===== UTIL ===== */
+const hm=jam=>{if(!isFinite(jam)||jam<=0)return '-';const h=Math.floor(jam),m=Math.round((jam-h)*60);return m===60?(h+1)+':00':h+':'+(m<10?'0':'')+m};
+const f=(n,d=1)=>isFinite(n)?(Math.round(n*10**d)/10**d).toLocaleString('id-ID',{minimumFractionDigits:0,maximumFractionDigits:d}):'-';
+const num=v=>parseFloat(String(v).replace(',','.'));
+const Q=(r,k)=>r.querySelector('[name="'+k+'"]');
+const CFG=window.KALK_CONFIG||{},API=CFG.API_URL||'';
+const LS={g:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let DP=null;
+const DEV=(()=>{let d=LS.g('kalkHDdev',null);if(!d){d='hp'+Math.random().toString(36).slice(2,8);LS.s('kalkHDdev',d)}return d})();
+const RW=()=>LS.g('kalkHDr',[]);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* riwayat disimpan di HP (jalan offline); salinan dikirim ke Google Sheet bila ada sinyal */
+async function flush(){if(!API||!navigator.onLine)return;const a=RW();let ch=false;for(const it of a){if(it.sent)continue;try{const r=await fetch(API,{method:'POST',body:JSON.stringify({act:'simpan',dev:DEV,item:{id:it.id,kalk:it.kalk,judul:it.judul,waktu:it.waktu,ringkas:it.ringkas}})}).then(x=>x.json());if(r.ok){it.sent=1;ch=true}}catch(e){break}}
+ if(ch){const cur=RW();cur.forEach(x=>{const m=a.find(y=>y.id===x.id);if(m&&m.sent)x.sent=1});LS.s('kalkHDr',cur)}}
+const inst=()=>{const b=$('#inst');if(!b)return;b.hidden=!DP;b.onclick=async()=>{if(!DP)return;DP.prompt();await DP.userChoice;DP=null;inst()}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;inst()});addEventListener('online',flush);
+
+/* ===== DEFINISI KALKULATOR (field + rumus) ===== */
+const CALCS=[
+{id:'adekuasi',ikon:'🩸',nama:'Adekuasi HD',ket:'Kt/V dan URR',
+ info:'Kt/V: Daugirdas II (single-pool). Target umum: URR ≥ 65% dan Kt/V ≥ 1,2.',
+ f:[['pre','Ureum/BUN pre-HD','mg/dL',64],['post','Ureum/BUN post-HD','mg/dL',18],['t','Durasi (jam atau H:MM)','',4,{hm:true,cls:'kdur',ph:'4 atau 4:30'}],['uf','Volume UF','liter',2.5],['bb','Berat badan post-HD','kg',58]],
+ hit(v){const R=v.post/v.pre,urr=(1-R)*100,k=-Math.log(R-0.008*v.t)+(4-3.5*R)*v.uf/v.bb;
+  const ok=urr>=65&&k>=1.2;
+  return{rows:[['Durasi HD',fDur(v.t,true)],['URR',f(urr)+' %'],['Kt/V',f(k,2)]],st:ok?['ok','Adekuat']:['warn','Belum adekuat'],ringkas:`${hm(v.t)} jam · URR ${f(urr)}% · Kt/V ${f(k,2)} · ${ok?'Adekuat':'Belum adekuat'}`}}},
+{id:'anak',ikon:'🧒',nama:'Resep HD Anak',ket:'Dializer Nipro & Fresenius, Qb, UFR, heparin',
+ info:'Mengikuti Panduan Klinis HD Anak KSO Nipro–Fresenius (KDOQI/ISPD). Keputusan akhir tetap pada dokter.',
+ cols:3,f:[['bbA','BB aktual','kg',30],['bbK','BB kering','kg',28,{opt:true,ph:'kosong=belum tahu'}],['tb','TB','cm',135],['usia','Usia','th',10],['bun','Ureum pra','mg/dL',150],['sesi','Sesi ke-','',5,{ph:'1=inisiasi'}],['t','Durasi (jam atau H:MM)','',4,{hm:true,cls:'kdur',ph:'4 atau 4:30'}],['uf','UF','mL',1500],['blped','Vol. BL pediatrik','mL',70,{mode:'ped'}],['mode','Blood line','',null,{select:[['dws','Dewasa (Nipro 140 / Fresenius 145 mL)'],['ped','Pediatrik (isi volume)']]}]],
+ onchange(id,form){form.querySelectorAll('[data-mode]').forEach(e=>e.hidden=e.dataset.mode!==Q(form,'mode').value)},
+ hit(v){const bb=v.bbA,ini=v.sesi<=3,k=v.usia<=1?78:v.usia<=12?72:68,ebv=bb*k,lim=ebv*0.1;
+  const bsa=Math.sqrt(v.tb*bb/3600),kb=v.bbK>0,lebih=bb-v.bbK,pl=lebih/v.bbK*100,cl=x=>Math.max(50,x);
+  const qlo=ini?cl(2*bb):Math.min(cl(4*bb),200),qhi=ini?cl(3*bb):Math.min(cl(6*bb),200);
+  const ufr=v.uf/v.t/bb,ufb=ini?8:10,lim5=kb?5:3,ufp=v.uf/1000/(kb?v.bbK:bb)*100;
+  const tahap=v.sesi<=1?'Sesi 1: 1,5–2 jam':v.sesi===2?'Sesi 2: 2–2,5 jam, Qb +0,5 mL/kg':v.sesi===3?'Sesi 3: 3 jam, Qb +0,5 mL/kg':'Sesi ≥4: 3–4 jam, dosis penuh';
+  const bl=d=>v.mode==='ped'?v.blped:(d.v==='Nipro'?140:145);
+  const diz=DIALIZER.map(d=>{const tot=d.prim+bl(d),p=tot/ebv*100,rec=!d.tdk&&d.bb&&bb>=d.bb[0]&&bb<d.bb[1];
+   const s=d.tdk?'🚫 '+d.tdk:(p<10?'Aman':p<=15?'Perlu koloid/albumin':'Perlu PRC')+(d.bb&&bb>=d.bb[0]&&bb<d.bb[1]?' ✔ sesuai BB':'');
+   return[(rec?'⭐ ':'')+d.n+(d.cek?' (cek brosur)':''),f(tot,0)+' mL · '+f(p)+'% EBV · '+s,rec]});
+  let lv=0,msg=[];
+  if(ufr>13){lv=2;msg.push('UFR >13: turunkan UF atau perpanjang durasi')}else if(ufr>ufb){lv=1;msg.push('UFR melebihi '+ufb+' mL/kg/jam')}
+  if(ufp>lim5){lv=Math.max(lv,1);msg.push('UF >'+lim5+'% '+(kb?'BB kering':'BB aktual (BB kering belum diketahui)'))}
+  const st=lv===0?['ok','UFR dan UF dalam batas aman']:[lv===2?'bad':'warn',msg.join(' · ')];
+  const rows=[['Tubuh & volume darah',''],['BSA (Mosteller)',f(bsa,2)+' m²'],['Estimasi volume darah',f(ebv,0)+' mL ('+k+' mL/kg)'],['Batas 10% / 15% EBV',f(lim,0)+' / '+f(ebv*0.15,0)+' mL'],['Kelebihan cairan',kb?f(lebih)+' kg ('+f(pl)+'% BB kering)':'BB kering belum diketahui'],
+   ['Dializer + blood line',''],...diz,
+   ['Pengaturan mesin',''],['Tahap',tahap],['Qb',f(qlo,0)+'–'+f(qhi,0)+' mL/mnt'],['Qd · suhu dialisat','300–500 mL/mnt · 36–37 °C'],['UFR aktual',f(ufr)+' mL/kg/jam (batas '+ufb+')'],['UF maks sesuai batas',f(ufb*v.t*bb,0)+' mL'],['UF terhadap '+(kb?'BB kering':'BB aktual'),f(ufp)+'% (maks '+lim5+'%)'],['Target URR · Kt/V',ini?'30–40% · 0,6–0,9':'≥65% · ≥1,2'],
+   ['Heparin & manitol',''],['Heparin standar: bolus',f(25*bb,0)+'–'+f(50*bb,0)+' IU'],['Heparin standar: rumatan',f(10*bb,0)+'–'+f(25*bb,0)+' IU/jam'],['Heparin minimal: bolus',f(10*bb,0)+'–'+f(15*bb,0)+' IU'],['Heparin minimal: rumatan','±'+f(10*bb,0)+' IU/jam (50% standar)'],['Manitol profilaksis',v.bun>=150?f(0.5*bb,0)+'–'+f(bb,0)+' g, infus 1 jam sebelum HD':'Tidak perlu (ureum <150)']];
+  const pick=n=>{const c=DIALIZER.find(d=>d.v===n&&!d.tdk&&d.bb&&bb>=d.bb[0]&&bb<d.bb[1]);
+   if(!c)return 'konsultasi / blood line pediatrik (belum ada di panduan untuk BB ini)';
+   const tot=c.prim+bl(c),p=tot/ebv*100;return c.n+' ('+f(tot,0)+' mL, '+f(p)+'% EBV'+(p>=10?(p<=15?', priming koloid/albumin':', priming PRC'):'')+')'};
+  const dur=v.sesi<=1?'1,5–2':v.sesi===2?'2–2,5':v.sesi===3?'3':'3–4';
+  const pn=pick('Nipro'),pf=pick('Fresenius'),hn=!pn.startsWith('konsultasi'),hf=!pf.startsWith('konsultasi');
+  const utama=[['Durasi HD',fDur(v.t,true)],['Qb',f(qlo,0)+'–'+f(qhi,0)+' mL/mnt'+(ini?', mulai dari bawah':'')],['Qd','300–500 mL/mnt'],[(hn?'⭐ ':'')+'Dializer Nipro',pn,hn],[(hf?'⭐ ':'')+'Dializer Fresenius',pf,hf],['Heparin','bolus '+f(25*bb,0)+' IU · rumatan '+f(20*bb,0)+' IU/jam'],...(kb?[]:[['BB kering','belum diketahui: UF dibatasi ≤3% BB aktual (±'+f(0.03*bb*1000,0)+' mL), taksir ulang tiap sesi']]),['UF target',f(v.uf,0)+' mL ('+f(ufr)+' mL/kg/jam)'],['Pantau TD','tiap 30 mnt; turunkan Qb bila TD turun >20 mmHg']];
+  return{rows,utama,salin:utama.map(a=>a[0]+': '+a[1]).join('\n'),st,ringkas:`BB ${f(bb)} kg · EBV ${f(ebv,0)} mL · Qb ${f(qlo,0)}–${f(qhi,0)} mL/mnt · UFR ${f(ufr)} mL/kg/jam`}}},
+{id:'obat',ikon:'💉',nama:'Obat Vasoaktif',ket:'Dopamin, dobutamin, norepinefrin',
+ info:'Konsentrasi bawaan hanyalah contoh. Ubah mg dan mL sesuai pengenceran standar unit.',
+ f:[['obat','Obat','',null,{select:Object.entries(OBAT).map(([k,o])=>[k,o.nama])}],['mode','Hitung','',null,{select:[['d2r','Dosis → kecepatan pompa'],['r2d','Kecepatan pompa → dosis']]}],['bb','Berat badan','kg',60],['mg','Jumlah obat dalam spuit','mg',4],['ml','Volume total larutan','mL',50],['dosis','Dosis','mcg/kg/mnt',0.1,{mode:'d2r'}],['rate','Kecepatan pompa','mL/jam',4.5,{mode:'r2d'}]],
+ onchange(id,form){if(id==='obat'){const o=OBAT[Q(form,'obat').value];Q(form,'mg').value=o.mg;Q(form,'ml').value=o.ml}
+  if(id==='mode'||id==='obat'){form.querySelectorAll('[data-mode]').forEach(e=>e.hidden=e.dataset.mode!==Q(form,'mode').value)}},
+ hit(v){const o=OBAT[v.obat],c=v.mg*1000/v.ml; /* mcg/mL */
+  let dosis,rate;if(v.mode==='d2r'){dosis=v.dosis;rate=dosis*v.bb*60/c}else{rate=v.rate;dosis=rate*c/60/v.bb}
+  const luar=dosis<o.min||dosis>o.max;
+  return{rows:[['Konsentrasi',f(c,0)+' mcg/mL'],['Dosis',f(dosis,3)+' mcg/kg/mnt'],['Kecepatan pompa',f(rate,2)+' mL/jam']],
+   st:luar?['warn','Dosis di luar rentang umum ('+o.min+'–'+o.max+')']:['ok','Dalam rentang umum ('+o.min+'–'+o.max+')'],
+   ringkas:`${o.nama} ${f(dosis,3)} mcg/kg/mnt (BB ${f(v.bb)} kg) = ${f(rate,2)} mL/jam`}}},
+{id:'tsat',ikon:'🧪',nama:'Saturasi Transferin',ket:'TSAT dari serum iron dan TIBC',
+ info:'TSAT = serum iron ÷ TIBC × 100. Interpretasi bersama ferritin dan klinis.',
+ f:[['fe','Serum iron','mcg/dL',55],['tibc','TIBC','mcg/dL',240]],
+ hit(v){const t=v.fe/v.tibc*100;
+  const st=t<20?['warn','Rendah (<20%): defisiensi besi']:t<=30?['ok','Batas bawah target (20–30%)']:t<=50?['ok','Cukup (>30–50%)']:['bad','Tinggi (>50%): waspada kelebihan besi'];
+  return{rows:[['TSAT',f(t)+' %']],st,ringkas:`TSAT ${f(t)}% · ${st[1]}`}}},
+{id:'ufrate',ikon:'💧',nama:'UF Rate & IDWG',ket:'Laju UF dan kenaikan BB antar-HD',
+ info:'UF rate di atas 13 mL/kg/jam dikaitkan dengan risiko hipotensi intradialisis.',
+ f:[['uf','Target UF','mL',2500],['t','Durasi (jam atau H:MM)','',4,{hm:true,cls:'kdur',ph:'4 atau 4:30'}],['bbk','Berat kering','kg',58],['bbp','BB pre-HD','kg',60.5]],
+ hit(v){const r=v.uf/v.bbk/v.t,id=v.bbp-v.bbk,p=id/v.bbk*100;
+  return{rows:[['Durasi HD',fDur(v.t,true)],['UF rate',f(r)+' mL/kg/jam'],['IDWG',f(id)+' kg ('+f(p)+'% BB kering)']],
+   st:r>13?['bad','UF rate tinggi (>13)']:p>4?['warn','IDWG tinggi (>4%)']:['ok','Dalam batas'],ringkas:`${hm(v.t)} jam · UF rate ${f(r)} mL/kg/jam · IDWG ${f(id)} kg (${f(p)}%)`}}},
+{id:'rxdewasa',ikon:'🩺',nama:'Resep HD Dewasa',ket:'Dializer → Qb dan durasi untuk target Kt/V',cols:3,
+ info:'Pilih dializer, isi BB dan target Kt/V, lalu isi salah satu: durasi maks (dicari Qb terendah yang cukup) atau Qb (dicari durasi yang dibutuhkan). Klirens dari brosur (in vitro), dikoreksi in vivo.',
+ f:[['bb','BB kering','kg',60],['ktv','Target Kt/V','',1.8],['dz','Dializer','',null,{select:DZ.map(d=>[d.id,d.v+' '+d.n+' ('+d.luas+' m²)']),fav:['fx80','e15'],cls:'kdz'}],['tmax','Durasi maks (jam atau H:MM)','',4,{opt:true,hm:true,cls:'kdur',ph:'4 atau 4:30'}],['qb','Qb (mL/mnt)','',null,{opt:true,cls:'kdur',ph:'kosong = dicari'}],['qd','Qd','mL/mnt',500,{opt:true}],['iv','In vivo','% brosur',90,{opt:true}],['tb','TB','cm',null,{opt:true,ph:'utk Watson'}],['umur','Usia','th',null,{opt:true}],['jk','Jenis kelamin (untuk Watson)','',null,{select:[['L','Laki-laki'],['P','Perempuan']]}]],
+ hit(v){const d=DZ.find(x=>x.id===v.dz),Qd=v.qd||500,iv=(v.iv||90)/100,wat=v.tb&&v.umur;
+  const V=wat?(v.jk==='L'?2.447-0.09516*v.umur+0.1074*v.tb+0.3362*v.bb:-2.097+0.1069*v.tb+0.2466*v.bb):0.55*v.bb,Kt=v.ktv*V,koa=fitKoA(d.k300,300,500);
+  const qk=QR[v.dz],qr=qk||[200,500],op=[200,250,300,350,400].filter(q=>q>=qr[0]&&q<=qr[1]).map(q=>{const K=Kd(koa,q,Qd)*iv;return{q,K,t:Kt*1000/K/60}});
+  let r,ok,cari='q';
+  if(v.qb){cari='t';const K=Kd(koa,v.qb,Qd)*iv;r={q:v.qb,K,t:Kt*1000/K/60};r.t=Math.ceil(r.t*60-1e-9)/60;ok=true;if(v.tmax){cari='k';r.need=r.t;r.t=v.tmax;ok=r.K*v.tmax*60/1000/V>=v.ktv-1e-9}}
+  else if(!v.tmax)return{rows:[['Isi Qb atau durasi maks','']],st:['warn','Isi salah satu: Qb atau durasi maks'],ringkas:'-'};
+  else{r=op.find(o=>o.t<=v.tmax);ok=!!r;if(!r)r=op[op.length-1];if(ok)r.t=Math.ceil(r.t*60-1e-9)/60}
+  const tu=ok?r.t:v.tmax,ke=r.K*tu*60/1000/V,luar=cari!=='q'&&qk&&(v.qb<qk[0]||v.qb>qk[1]);
+  const utama=[...(cari==='k'?[['⭐ Estimasi Kt/V',f(r.K*v.tmax*60/1000/V,2)+(ok?' (≥ ':' (< ')+f(v.ktv,2)+')'+(ok?' tercapai':' belum tercapai'),true]]:[]),[(cari==='q'?'⭐ ':'')+'Qb',r.q+' mL/mnt (Qd '+f(Qd,0)+')',cari==='q'],[(cari==='t'?'⭐ ':'')+'Durasi HD',fDur(r.t,true),cari==='t'],...(cari==='k'?[['Durasi dibutuhkan',fDur(r.need,false)]]:[]),['Dializer',d.v+' '+d.n+' · '+d.luas+' m² · priming '+d.prim+' mL'],['Target Kt/V',f(v.ktv,2)],['Klirens efektif',f(r.K,0)+' mL/mnt'],['V · Kt dibutuhkan',f(V)+' L · '+f(Kt)+' L']];
+  const rows=[...(cari!=='q'?[['Qb input '+r.q,'K '+f(r.K,0)+' · '+fDur(r.t,false),true]]:[]),['Pilihan Qb ('+d.n+')',''],...op.map(o=>[(o===r?'⭐ ':'')+'Qb '+o.q,'K '+f(o.K,0)+' · '+fDur(o.t,false),o===r]),...(luar?[['Peringatan','Qb di luar rentang dializer ('+qk[0]+'–'+qk[1]+')']]:[]),['Catatan',''],['V (volume urea)',f(V)+' L ('+(wat?'Watson':'≈55% BB')+')'],['Rentang Qb dializer',qk?qk[0]+'–'+qk[1]+' mL/mnt (brosur)':'tidak dicek (opsi 200–400)'],['Acuan umum Kt/V per sesi','min 1,2 · target 1,4'],['Asumsi','klirens brosur × '+f(iv*100,0)+'%; tanpa efek UF dan rebound']];
+  return{rows,utama,salin:utama.map(a=>a[0]+': '+a[1]).join('\n'),st:ok?['ok','Kt/V tercapai: estimasi '+f(ke,2)+' (≥ '+f(v.ktv,2)+') dengan Qb '+r.q+' selama '+jm(r.t*60)]:['warn','Kt/V belum tercapai: estimasi '+f(ke,2)+' (< '+f(v.ktv,2)+') dengan Qb '+r.q+' selama '+jm(v.tmax*60)+'. Perlu '+jm((r.need||r.t)*60)+', naikkan durasi atau turunkan target'],ringkas:`${d.v} ${d.n} · Qb ${r.q} · ${f(r.t)} jam · target Kt/V ${f(v.ktv,2)}`}}},
+{id:'resirk',ikon:'🔁',nama:'Resirkulasi Akses',ket:'Dari BUN sistemik, arteri, vena',
+ info:'%R = (S − A) ÷ (S − V) × 100. S: BUN sistemik, A: BUN jalur arteri, V: BUN jalur vena. Teknik sampel mengikuti SOP unit.',
+ f:[['s','BUN sistemik (S)','mg/dL',60],['a','BUN arteri (A)','mg/dL',55],['vv','BUN vena (V)','mg/dL',20]],
+ hit(v){const r=(v.s-v.a)/(v.s-v.vv)*100,ok=isFinite(r)&&v.s>v.vv;
+  return{rows:[['Resirkulasi',ok?f(r)+' %':'-']],st:!ok?['bad','Cek angka: S harus lebih besar dari V']:r<=10?['ok','Dapat diterima (≤10%)']:['warn','Tinggi (>10%): cek akses dan posisi jarum/kateter'],ringkas:`Resirkulasi ${f(r)}%`}}},
+{id:'hep',ikon:'🧴',nama:'Heparin: IU ke mL',ket:'Bolus dan kecepatan syringe pump',
+ info:'Hanya konversi ke volume. Dosis heparin mengikuti instruksi dokter/SOP.',
+ f:[['bol','Dosis bolus','IU',2000],['rum','Dosis rumatan','IU/jam',1000],['kon','Konsentrasi larutan','IU/mL',1000],['t','Lama rumatan','jam',3.5]],
+ hit(v){const mj=v.rum/v.kon;
+  return{rows:[['Bolus',f(v.bol/v.kon,2)+' mL'],['Kecepatan pompa',f(mj,2)+' mL/jam'],['Total rumatan',f(mj*v.t,1)+' mL ('+f(v.rum*v.t,0)+' IU)']],st:['ok','Konversi volume'],ringkas:`Heparin bolus ${f(v.bol/v.kon,2)} mL · pompa ${f(mj,2)} mL/jam`}}},
+];
+
+/* ===== TAMPILAN ===== */
+const $=s=>document.querySelector(s),app=$('#app'),back=$('#back'),ttl=$('#ttl');
+function nav(t,showBack){ttl.textContent=t;back.hidden=!showBack;scrollTo(0,0)}
+function beranda(){nav('Kalkulator HD',false);
+ app.innerHTML=`<input id="q" type="search" placeholder="Cari kalkulator…" aria-label="Cari kalkulator"><div class="grid" id="g"></div><button class="btn alt" id="inst" hidden>📲 Pasang aplikasi di HP</button><p class="foot">Alat bantu hitung, tidak menggantikan protokol dan keputusan klinis. Riwayat tidak boleh memuat identitas pasien.<br>iPhone: Safari → Bagikan → Tambah ke Layar Utama.</p>`;
+ const g=$('#g'),draw=q=>{g.innerHTML=CALCS.filter(c=>(c.nama+c.ket).toLowerCase().includes(q.toLowerCase())).map(c=>`<button class="tile" data-id="${c.id}"><i>${c.ikon}</i><b>${c.nama}</b><span>${c.ket}</span></button>`).join('')||'<p class="empty">Tidak ada yang cocok.</p>'};
+ draw('');inst();$('#q').oninput=e=>draw(e.target.value);g.onclick=e=>{const t=e.target.closest('.tile');if(t)kalk(t.dataset.id)}}
+const flash=(id,t)=>{const b=$('#'+id),o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1400)};
+function kalk(id){const c=CALCS.find(x=>x.id===id);nav(c.nama,true);
+ const fld=c.f.map(([k,l,u,d,x])=>{x=x||{};const h=x.mode?` data-mode="${x.mode}"`:'';
+  return x.select?`<div class="w"${h}><label>${l}</label><select name="${k}" class="${x.cls||''}">${(x.fav?[...x.select.filter(o=>x.fav.includes(o[0])),['__more','Dializer lain…']]:x.select).map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select></div>`
+  :`<div${h}><label>${l}${u?' ('+u+')':''}</label><input name="${k}" class="${x.cls||''}" type="text" inputmode="decimal" autocomplete="off" placeholder="${x.ph||''}"${x.hm?' data-hm="1"':''}>${x.hm?'<small class="hmh"></small>':''}</div>`}).join('');
+ app.innerHTML=`<div id="pan" class="pan"></div><p class="hint">${c.info}</p><div class="box fg${c.cols?' fg3':''}" id="fm">${fld}</div><div class="bt"><button class="sb" id="cth">Isi contoh</button><button class="sb" id="svb">Simpan</button><button class="sb" id="cp">Salin</button></div><div id="rin"></div>`;
+ const fm=$('#fm');let last=null;
+ fm.addEventListener('change',e=>{const el=e.target;if(el.tagName!=='SELECT'||el.value!=='__more')return;e.stopPropagation();const x=c.f.find(a=>a[0]===el.name)[4],cur=x.last||x.fav[0],o=([a,b])=>`<option value="${a}">${b}</option>`;el.innerHTML='<optgroup label="Sering dipakai">'+x.select.filter(z=>x.fav.includes(z[0])).map(o).join('')+'</optgroup><optgroup label="Lainnya">'+x.select.filter(z=>!x.fav.includes(z[0])).map(o).join('')+'</optgroup>';el.value=cur;try{el.showPicker&&el.showPicker()}catch(_){}},true);
+ fm.addEventListener('change',e=>{const el=e.target;if(el.tagName==='SELECT'){const x=(c.f.find(a=>a[0]===el.name)||[])[4];if(x&&x.fav)x.last=el.value}});
+ fm.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.hm)return;let v=el.value;if(/[ \-;hHjJ]/.test(v)){v=v.replace(/[ \-;hHjJ]+/g,':')}else if(/^\d{3,4}$/.test(v)){v=v.slice(0,-2)+':'+v.slice(-2)}if(v!==el.value)el.value=v;const hh=el.parentNode.querySelector('.hmh'),pj=parseJam(v);if(hh)hh.textContent=!v.trim()?'':pj?'= '+jm(pj*60):'Tidak valid (maks 24 jam, menit 0–59)'},true);
+ fm.addEventListener('focusout',e=>{const el=e.target;if(!el.dataset||!el.dataset.hm)return;const pj=parseJam(el.value);if(pj){const n=hm(pj);if(n!==el.value){el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}))}}});
+ const kbOn=e=>{if(!/INPUT|SELECT/.test(e.target.tagName))return;document.body.classList.add('kb');setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300)};
+ fm.addEventListener('focusin',kbOn);fm.addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|SELECT/.test((document.activeElement||{}).tagName||''))document.body.classList.remove('kb')},200));
+
+ const tb=a=>a.filter(x=>x[1]!=='').map(x=>`<div${x[2]?' class="hl"':''}><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+ const run=()=>{const v={};let salah=null;last=null;$('#rin').innerHTML='';
+  c.f.forEach(([k,l,,d,x])=>{const el=Q(fm,k),m=el&&el.closest('[data-mode]');if(!el||(m&&m.hidden))return;
+   if(x&&x.select){v[k]=el.value;return}if(x&&x.opt&&el.value.trim()===''){v[k]=null;return}if(x&&x.hm){const pj=parseJam(el.value);if(!pj)salah=salah||l;v[k]=pj||0;return}const n=num(el.value);if(!isFinite(n)||n<=0)salah=salah||l;v[k]=n});
+  if(salah){$('#pan').innerHTML=`<span class="st warn">Lengkapi: ${salah}</span>`;return}
+  if(c.id==='adekuasi'&&v.post>=v.pre){$('#pan').innerHTML=`<span class="st bad">Ureum post harus lebih rendah dari pre</span>`;return}
+  const r=c.hit(v);last=r;
+  $('#pan').innerHTML=`<span class="st ${r.st[0]}">${r.st[1]}</span>`+tb(r.utama||r.rows);
+  if(r.utama)$('#rin').innerHTML=`<div class="box res" style="margin-top:0"><table>${r.rows.map(a=>a[1]===''?`<tr><td colspan="2" style="padding-top:12px;font-weight:700;color:var(--pri)">${a[0]}</td></tr>`:`<tr${a[2]?' class="hl"':''}><td>${a[0]}</td><td>${a[1]}</td></tr>`).join('')}</table></div>`};
+ const contoh=()=>{c.f.forEach(([k,,,d])=>{const el=Q(fm,k);if(el&&el.tagName==='INPUT')el.value=d===null?'':String(d).replace('.',',')});c.onchange&&c.onchange('mode',fm);run()};
+ fm.addEventListener('input',run);fm.addEventListener('change',e=>{c.onchange&&c.onchange(e.target.name,fm);run()});
+ $('#cth').onclick=contoh;
+ $('#svb').onclick=()=>{if(!last)return;const w=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);LS.s('kalkHDr',[{id:'r'+Date.now(),kalk:c.id,judul:c.nama,waktu:w,ringkas:last.ringkas},...RW()].slice(0,100));flash('svb','Tersimpan ✓');flush()};
+ $('#cp').onclick=async()=>{if(!last)return;const tx=c.nama+(last.salin?'\n'+last.salin:': '+last.ringkas);try{await navigator.clipboard.writeText(tx);flash('cp','Tersalin ✓')}catch(e){flash('cp','Gagal')}};
+ contoh()}
+function riwayat(){nav('Riwayat',true);const a=RW();
+ app.innerHTML=a.length?a.map(x=>`<div class="hi"><b>${esc(x.judul)}</b><br>${esc(x.ringkas)}<br><small>${esc(String(x.waktu).replace('T',' '))}${x.sent?' · ✓ tercadang':''}</small></div>`).join('')+'<button class="btn alt" id="hps">Hapus riwayat di HP ini</button>':'<p class="empty">Belum ada riwayat. Hitung sesuatu lalu tekan Simpan.</p>';
+ const h=$('#hps');if(h)h.onclick=()=>{if(confirm('Hapus semua riwayat di HP ini?')){LS.s('kalkHDr',[]);riwayat()}};flush()}
+back.onclick=beranda;$('#hist').onclick=riwayat;beranda();flush();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>

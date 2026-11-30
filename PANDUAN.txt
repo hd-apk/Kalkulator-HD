@@ -1,0 +1,5 @@
+KALKULATOR HD - PANDUAN SINGKAT
+config.js sudah terisi URL Apps Script. Tidak ada yang perlu diedit.
+1. GitHub: buat repository, upload SEMUA file di folder ini, Settings > Pages > Deploy from branch > main /(root).
+2. Buka link GitHub Pages di HP (sekali dengan internet), lalu Pasang aplikasi / Tambah ke Layar Utama. Setelah itu semua kalkulator jalan offline.
+Tanpa login: siapa pun yang punya link bisa memakai kalkulator. Riwayat tersimpan di HP masing-masing dan dicadangkan ke Google Sheet "Kalkulator HD - Data" di Drive Anda.
